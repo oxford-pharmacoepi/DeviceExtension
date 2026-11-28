@@ -1,9 +1,8 @@
-
 # OMOP CDM Device Extension
 
-
-::: {.callout-warning}
+::: callout-warning
 ## Draft Specification
+
 This extension is currently a **working draft** under active development and is subject to change.
 :::
 
@@ -11,13 +10,17 @@ This extension is currently a **working draft** under active development and is 
 
 The standard OMOP CDM `DEVICE_EXPOSURE` table captures when a patient is exposed to a medical device, along with a standard concept (`device_concept_id`), a Unique Device Identifier (`unique_device_id`), and raw source text (`device_source_value`). This, however, lacks related device-attributes often required for medical device surveillance.
 
-## Approach 
+## Approach
 
 This extension introduces an extension `DEVICE_METADATA` table linked 1:1 to the OMOP CDM `DEVICE_EXPOSURE`. This approach is designed to:
 
-* **Support heterogeneous source data:** Data partners rarely have complete UDI coverage. The extension provides a consistent target schema whether attributes are populated from authoritative registries (FDA GUDID, EU EUDAMED), local source catalogs, or structured extraction from free-text descriptions.
-* **Flexible to change:** Keeping device attributes in a separate companion table allows us to evolve this extension and associated tools, with minimal impact on the core OMOP CDM tables. 
+-   **Support heterogeneous source data:** Data partners rarely have complete UDI coverage. The extension provides a consistent target schema whether attributes are populated from authoritative registries (FDA GUDID, EU EUDAMED), local source catalogs, or structured extraction from free-text descriptions.
+-   **Flexible to change:** Keeping device attributes in a separate companion table allows us to evolve this extension and associated tools, with minimal impact on the core OMOP CDM tables.
 
 ## Table Specifications
 
-* [`DEVICE_METADATA` Table Specification](device_metadata.qmd)
+-   [`DEVICE_METADATA` Table Specification](device_metadata.qmd)
+
+## Software support
+
+We are developing the [MedicalDeviceClassifier](https://github.com/oxford-pharmacoepi/MedicalDeviceClassifier) R package to support adding and using the device extension.
