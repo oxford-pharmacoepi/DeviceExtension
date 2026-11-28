@@ -18,7 +18,7 @@
     "href": "index.html",
     "title": "OMOP CDM Device Extension",
     "section": "",
-    "text": "WarningDraft Specification\n\n\n\nThis extension is currently a working draft under active development and is subject to change.\n\n\n\n\nThe standard OMOP CDM DEVICE_EXPOSURE table captures when a patient is exposed to a medical device, along with a standard concept (device_concept_id), a Unique Device Identifier (unique_device_id), and raw source text (device_source_value). This, however, lacks related device-attributes often required for medical device surveillance.\n\n\n\nThis extension introduces an extension DEVICE_METADATA table linked 1:1 to the OMOP CDM DEVICE_EXPOSURE. This approach is designed to:\n\nSupport heterogeneous source data: Data partners rarely have complete UDI coverage. The extension provides a consistent target schema whether attributes are populated from authoritative registries (FDA GUDID, EU EUDAMED), local source catalogs, or structured extraction from free-text descriptions.\nFlexible to change: Keeping device attributes in a separate companion table allows us to evolve this extension and associated tools, with minimal impact on the core OMOP CDM tables.\n\n\n\n\n\nDEVICE_METADATA Table Specification"
+    "text": "WarningDraft Specification\n\n\n\nThis extension is currently a working draft under active development and is subject to change.\n\n\n\n\nThe standard OMOP CDM DEVICE_EXPOSURE table captures when a patient is exposed to a medical device, along with a standard concept (device_concept_id), a Unique Device Identifier (unique_device_id), and raw source text (device_source_value). This, however, lacks related device-attributes often required for medical device surveillance.\n\n\n\nThis extension introduces an extension DEVICE_METADATA table linked 1:1 to the OMOP CDM DEVICE_EXPOSURE. This approach is designed to:\n\nSupport heterogeneous source data: Data partners rarely have complete UDI coverage. The extension provides a consistent target schema whether attributes are populated from authoritative registries (FDA GUDID, EU EUDAMED), local source catalogs, or structured extraction from free-text descriptions.\nFlexible to change: Keeping device attributes in a separate companion table allows us to evolve this extension and associated tools, with minimal impact on the core OMOP CDM tables.\n\n\n\n\n\nDEVICE_METADATA Table Specification\n\n\n\n\nWe are developing the MedicalDeviceClassifier R package to support adding and using the device extension."
   },
   {
     "objectID": "index.html#rationale",
@@ -40,5 +40,12 @@
     "title": "OMOP CDM Device Extension",
     "section": "",
     "text": "DEVICE_METADATA Table Specification"
+  },
+  {
+    "objectID": "index.html#software-support",
+    "href": "index.html#software-support",
+    "title": "OMOP CDM Device Extension",
+    "section": "",
+    "text": "We are developing the MedicalDeviceClassifier R package to support adding and using the device extension."
   }
 ]
