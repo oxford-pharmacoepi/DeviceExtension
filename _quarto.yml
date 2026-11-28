@@ -1,0 +1,38 @@
+project:
+  type: website
+  output-dir: _site 
+
+date: today
+
+website:
+  title: "OMOP CDM Medical Device Extension"
+  open-graph: true # https://quarto.org/docs/websites/website-tools.html#open-graph
+  repo-url: https://github.com/oxford-pharmacoepi/DeviceExtension
+  repo-actions: [issue]
+  page-footer:
+    center: "Rendered on {{< meta date >}}"
+    right:
+      - text: Github
+        href: https://github.com/oxford-pharmacoepi/DeviceExtension
+        icon: github
+  navbar:
+    search: false
+    left: 
+      - text: device_metadata
+        href: device_metadata.qmd
+        icon: person-workspace
+    right: 
+      - text: Github
+        href: https://github.com/DeviceExtension
+        icon: github
+
+format:
+  html:
+    toc: true
+    #fontcolor: black
+    #linkcolor: blue
+    #backgroundcolor: black
+    #mainfont: Roboto
+    #monofont: to edit fonts
+    theme: [flatly, styles.scss]
+  

@@ -1,0 +1,151 @@
+---
+title: "DEVICE_METADATA Table"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    page-layout: full
+    embed-resources: true
+---
+
+## DEVICE_METADATA
+
+### Table Description
+
+The `DEVICE_METADATA` table is a custom OMOP CDM extension table that captures additional attributes for medical devices recorded in `DEVICE_EXPOSURE`.
+
+### User Guide
+
+Join this table 1:1 to `DEVICE_EXPOSURE` using `device_exposure_id`. This table only contains records for confirmed medical devices, so a `LEFT JOIN` from `DEVICE_EXPOSURE` will return `NULL` for non-medical consumables or unmapped records. Use the table to stratify device cohorts by manufacturer, brand, regulatory risk class, clinical specialty, material composition, and/or device type.
+
+### ETL Conventions
+
+Populate this table with a strict 1:1 relationship to `DEVICE_EXPOSURE` (maximum one row per `device_exposure_id`), including only records confirmed to be medical devices. Derive values from `unique_device_id` and `device_source_value` in `DEVICE_EXPOSURE`, local source data, and authoritative registries (e.g., GUDID, EUDAMED) where possible. Leave fields `NULL` when information cannot be determined.
+
+---
+
+| CDM Field | User Guide | ETL Conventions | Datatype | Required | Primary Key | Foreign Key | FK Table | FK Domain |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **device_exposure_id** | The unique identifier for the device exposure record, linking this metadata 1:1 to `DEVICE_EXPOSURE`. | Must match an existing `device_exposure_id` in `DEVICE_EXPOSURE`. Enforce uniqueness (one row per `device_exposure_id`). Exclude non-medical devices. | integer | Yes | Yes | Yes | DEVICE_EXPOSURE | |
+| **brand_name** | The commercial brand or trade name of the medical device. | Populate from source data, GUDID (`brandName`), or EUDAMED (`Trade Name`) when UDI is available. | varchar(255) | No | No | No | | |
+| **device_description** | A concise description of the device. | Populate from source data, GUDID (`deviceDescription`), or EUDAMED device description. | varchar(MAX) | No | No | No | | |
+| **catalog_number** | The manufacturer's catalog, reference, or model number used to identify a specific device iteration. | Populate from GUDID (`catalogNumber`, falling back to `versionModelNumber`) or EUDAMED (`Reference/Catalogue Number`). | varchar(255) | No | No | No | | |
+| **manufacturer_name** | The name of the manufacturer of the medical device. | Populate from GUDID (`companyName`) or EUDAMED Actor Registration (`Manufacturer Name`). | varchar(255) | No | No | No | | |
+| **primary_material** | The primary structural or patient-contacting material (e.g., titanium, silicone, nitinol, PEEK). | Extract from device descriptions or source data where possible. | varchar(255) | No | No | No | | |
+| **is_implantable** | Flags whether the device is intended to be totally or partially introduced into the human body and remain in place. | Store as `"yes"` or `"no"`. Populate from GUDID (`implantable`) or EUDAMED (`Implantable`) if possible. | varchar(10) | No | No | No | | |
+| **is_active** | Flags whether the device is active/powered (relies on electrical energy or a power source other than gravity/body). | Store as `"yes"` or `"no"`. Populate from EUDAMED (`Active device`) if possible. | varchar(10) | No | No | No | | |
+| **is_software** | Flags whether the device is standalone Software as a Medical Device (SaMD). | Store as `"yes"` or `"no"`. Populate from EUDAMED (`Software` device type) if possible. | varchar(10) | No | No | No | | |
+| **fda_class** | The US FDA regulatory risk classification (`"1"`, `"2"`, `"3"`, `"U"`, `"N"`, `"f"`). | Join GUDID `productCode` to the openFDA Device Classification API (`device_class`) if possible. If multiple classes apply, retain the highest risk class. | varchar(20) | No | No | No | | |
+| **eu_mdr_class** | The EU MDR/IVDR regulatory risk classification (`"I"`, `"IIa"`, `"IIb"`, `"III"`, or IVDR `"A"`–`"D"`). | Populate from EUDAMED (`Risk Class`) if possible. If multiple classes apply, retain the highest risk class. | varchar(20) | No | No | No | | |
+| **fda_medical_specialty** | The US FDA medical specialty review panel (see Allowed Values below). | Join GUDID `productCode` to the openFDA Device Classification API (`medical_specialty_description`) if possible. | varchar(255) | No | No | No | | |
+| **mhra_medical_specialty** | The UK MHRA clinical/medical specialty grouping for the device (see Allowed Values below). | Populate from source data if available. | varchar(255) | No | No | No | | |
+| **ema_medical_specialty** | The European clinical/medical specialty grouping for the device (see Allowed Values below). | Populate from EU/EMDN clinical domain mapping if available. | varchar(255) | No | No | No | | |
+| **emdn_code** | The European Medical Device Nomenclature (EMDN) alphanumeric code (e.g., `P090803`). | Populate from EUDAMED (`EMDN Code`) if possible. Concatenate multiple codes alphabetically with `"; "`. | varchar(255) | No | No | No | | |
+| **emdn_category** | The human-readable EMDN Level-1 category corresponding to `emdn_code` (see Allowed Values below). | Populate from the official EMDN nomenclature hierarchy for `emdn_code` if possible. | varchar(255) | No | No | No | | |
+| **gmdn_code** | The Global Medical Device Nomenclature (GMDN) 5-digit code (e.g., `46642`). | Populate from GUDID (`gmdnCode`) if possible. Concatenate multiple codes alphabetically with `"; "`. | varchar(255) | No | No | No | | |
+| **gmdn_category** | The human-readable GMDN preferred term corresponding to `gmdn_code`. | Populate from GUDID (`gmdnPTName`) if possible. Concatenate multiple terms with `"; "`, aligned by order with `gmdn_code`. | varchar(255) | No | No | No | | |
+
+::: {.callout-note collapse="true"}
+## Allowed Values: Specialties & EMDN Categories
+
+**`fda_medical_specialty`**
+
+* `Anesthesiology`
+* `Cardiovascular`
+* `Chemistry`
+* `Dental`
+* `Ear, Nose, and Throat (ENT)`
+* `Gastroenterology and Urology`
+* `General and Plastic Surgery`
+* `General Hospital`
+* `Hematology`
+* `Immunology`
+* `Microbiology`
+* `Neurology`
+* `Obstetrical and Gynecological`
+* `Ophthalmic`
+* `Orthopedic`
+* `Pathology`
+* `Physical Medicine`
+* `Radiology`
+* `Toxicology`
+
+**`mhra_medical_specialty`**
+
+* `Oncology, Haematology & Thrombotic Disease`
+* `Immunology, Biocompatibility & Non-Clinical`
+* `Vaccines, Infectious Diseases & Diagnostics`
+* `Senses, Movement & Pain`
+* `Neuropsychiatric Disorders, Cognition & Mental Health`
+* `Musculoskeletal, Trauma & Cosmetic`
+* `Respiratory, Imaging & Critical Care`
+* `Cardiovascular & Fluid Management`
+* `Metabolic & Renal Systems`
+* `Gastrointestinal, Nutrition, Endocrine & Fertility`
+
+**`ema_medical_specialty`**
+
+* `Orthopaedics, traumatology, rehabilitation, rheumatology`
+* `Circulatory system`
+* `Neurology`
+* `Respiratory system, anaesthesiology, intensive care`
+* `Endocrinology and diabetes`
+* `General and plastic surgery and dentistry`
+* `Obstetrics and gynaecology, including reproductive medicine`
+* `Gastroenterology and hepatology`
+* `Nephrology and urology`
+* `Ophthalmology`
+* `In vitro diagnostic medical devices`
+* `Paediatrics and rare diseases`
+
+**`emdn_category`**
+
+* `A - Devices for Administration, Withdrawal and Collection`
+* `B - Haematology and Haemotransfusion Devices`
+* `C - Cardiocirculatory System Devices`
+* `D - Disinfectants, Antiseptics, Sterilising Agents and Detergents`
+* `F - Dialysis Devices`
+* `G - Gastrointestinal Devices`
+* `H - Suture Devices`
+* `J - Active-Implantable Devices`
+* `K - Endotherapy and Electrosurgical Devices`
+* `L - Reusable Surgical Instruments`
+* `M - Devices for General and Specialist Dressings`
+* `N - Nervous and Medullary Systems Devices`
+* `P - Implantable Prosthetic and Osteosynthesis Devices`
+* `Q - Dental, Ophthalmologic and ENT Devices`
+* `R - Respiratory and Anaesthesia Devices`
+* `S - Sterilisation Devices`
+* `T - Patient Protective Equipment and Incontinence Aids`
+* `U - Devices for Urogenital System`
+* `V - Various Medical Devices`
+* `W - In Vitro Diagnostic Medical Devices`
+* `X - Products Without an Intended Medical Purpose (Annex XVI)`
+* `Y - Devices for Persons with Disabilities`
+* `Z - Medical Equipment and Related Accessories, Software and Consumables`
+:::
+
+::: {.callout-note collapse="true"}
+## Example Record: DePuy C-STEM AMT
+
+| CDM Field | Example Value |
+| :--- | :--- |
+| **device_exposure_id** | `1048291` |
+| **brand_name** | `C-STEM AMT` |
+| **device_description** | `C-STEM AMT Cemented Stem Standard Offset CDH 12/14 TAPER` |
+| **catalog_number** | `157024095` |
+| **manufacturer_name** | `DePuy Orthopaedics, Inc.` |
+| **primary_material** | `Stainless steel (Ortron 90)` |
+| **is_implantable** | `yes` |
+| **is_active** | `no` |
+| **is_software** | `no` |
+| **fda_class** | `2` |
+| **eu_mdr_class** | `III` |
+| **fda_medical_specialty** | `Orthopedic` |
+| **mhra_medical_specialty** | `Musculoskeletal, Trauma & Cosmetic` |
+| **ema_medical_specialty** | `Orthopaedics, traumatology, rehabilitation, rheumatology` |
+| **emdn_code** | `P090803010101` |
+| **emdn_category** | `P - Implantable Prosthetic and Osteosynthesis Devices` |
+| **gmdn_code** | `35660` |
+| **gmdn_category** | `Femoral hip prosthesis stem, cemented` |
+:::
